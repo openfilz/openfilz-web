@@ -3,6 +3,16 @@ name: PR checks
 on:
   pull_request:
     branches: [ "develop", "main" ]
+    # A PR whose files are all docs starts no run (tools/merge-pr.sh merges a PR with no
+    # workflow run on its head). Files under src/ always count.
+    paths:
+      - '**'
+      - '!**/*.md'
+      - '!.claude/**'
+      - '!**/docs/**/*.png'
+      - '!**/docs/**/*.jpg'
+      - '!**/docs/**/*.svg'
+      - '**/src/**'
 
 # A new commit on a PR cancels the previous run of that PR
 concurrency:
@@ -11,6 +21,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read   # the gate-needed script reads this workflow's earlier runs of the PR
 
 jobs:
   checks:
@@ -20,14 +31,31 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 0   # the gate-needed script diffs against the PR's last green commit
+
+      # Skips the heavy steps when nothing since this PR's last green run of this job needs them
+      # (docs, deploy files, other workflows): the job then passes in seconds, so
+      # tools/merge-pr.sh still finds the gate green. A manual run always checks.
+      - name: Does the change need the checks?
+        id: need
+        # Any failure here runs the checks: only an explicit run=false skips them.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash ci/gate-needed.sh "Unit specs and production build" --skip '\.md$|^docs/|^deploy/|^nginx/|^docker-entrypoint\.d/|^Dockerfile$|^LICENSE$|^\.claude/|^\.vscode/|^\.github/workflows/(build-ui|publish-helm-chart)\.yml$'
 
       - uses: actions/setup-node@v6
+        if: steps.need.outputs.run != 'false'
         with:
           node-version: 22
 
       # No package-lock.json is committed, so cache the npm download cache
       # (setup-node's own cache needs a lock file)
       - name: Cache npm downloads
+        if: steps.need.outputs.run != 'false'
         uses: actions/cache@v5
         with:
           path: ~/.npm
@@ -37,10 +65,13 @@ jobs:
 
       # Same install as the release workflow (no lock file, so npm ci cannot run)
       - name: Install dependencies
+        if: steps.need.outputs.run != 'false'
         run: npm install --no-audit --no-fund
 
       - name: Unit specs
+        if: steps.need.outputs.run != 'false'
         run: npm test
 
       - name: Production build
+        if: steps.need.outputs.run != 'false'
         run: npm run build openfilz-ui -- --configuration production
