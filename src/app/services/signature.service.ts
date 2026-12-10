@@ -13,7 +13,9 @@ import {
   SignatureEnvelopeStatus,
   SignatureEventDTO,
   SignatureTemplateDTO,
-  SignatureTemplateRequest
+  SignatureTemplateRequest,
+  SigningLinkRenewal,
+  SigningLinkStatus
 } from '../models/signature.models';
 
 /**
@@ -141,6 +143,12 @@ export class SignatureService {
       { params: this.tokenParams(token) });
   }
 
+  /** From a replaced link: mails a new link to the recipient's registered address (`202`). */
+  renew(token: string): Observable<SigningLinkRenewal> {
+    return this.http.post<SigningLinkRenewal>(`${this.publicBase}/renew`, null,
+      { params: this.tokenParams(token) });
+  }
+
   private tokenParams(token: string): HttpParams {
     return new HttpParams().set('token', token);
   }
@@ -164,6 +172,20 @@ export class SignatureService {
       case 429: return 'signature.errors.tooMany';
       default: return fallback;
     }
+  }
+
+  /**
+   * The reason a signing link cannot act, when the server gave one: the body of a `410`
+   * (replaced link, or replaced link of a closed envelope) or of a `429` (renewal refused).
+   * Undefined for any other error, and for an older API that answers a bare `404`.
+   */
+  static linkStatus(err: unknown): SigningLinkStatus | undefined {
+    const e = err as HttpErrorResponse;
+    if (e?.status !== 410 && e?.status !== 429) return undefined;
+    const body = e.error as Partial<SigningLinkStatus> | null | undefined;
+    if (!body || typeof body !== 'object' || typeof body.reason !== 'string') return undefined;
+    return ['LINK_REPLACED', 'ENVELOPE_CLOSED', 'RENEW_COOLDOWN', 'RENEW_EXHAUSTED'].includes(body.reason)
+      ? body as SigningLinkStatus : undefined;
   }
 
   /** Best-effort extraction of the message returned by the server (422 / 409 bodies). */

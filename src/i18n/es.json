@@ -1137,6 +1137,7 @@
       "RECIPIENT_DECLINED": "El destinatario rechazó",
       "RECIPIENT_REMINDED": "Recordatorio enviado",
       "RECIPIENT_LINK_RESENT": "Enlace de firma reenviado",
+      "RECIPIENT_LINK_RENEWED": "Nuevo enlace solicitado por el firmante",
       "ENVELOPE_COMPLETED": "Sobre completado",
       "ENVELOPE_CANCELLED": "Sobre cancelado",
       "ENVELOPE_EXPIRED": "Sobre caducado"
@@ -1276,6 +1277,17 @@
       "thanksPending": "¡Gracias por firmar! Recibirá el documento firmado por correo cuando todos hayan firmado.",
       "completedAll": "Todas las partes han firmado. El documento firmado se le ha enviado por correo.",
       "wasDeclined": "Ha rechazado firmar este documento.",
+      "replaced": {
+        "title": "Este enlace ha sido sustituido",
+        "sent": "Este enlace ha sido sustituido por uno más reciente, enviado el {{date}} a {{email}}.",
+        "copied": "Este enlace fue sustituido el {{date}}.",
+        "renewBtn": "Enviarme un nuevo enlace",
+        "renewed": "Se acaba de enviar un nuevo enlace a {{email}}.",
+        "cooldown": "Se acaba de enviar un enlace. Vuelva a intentarlo en {{minutes}} min.",
+        "askSender": "Pida un nuevo enlace al remitente ({{email}}).",
+        "renewOff": "Aquí no se puede solicitar un nuevo enlace. Pídaselo al remitente.",
+        "renewError": "No se pudo enviar el nuevo enlace. Vuelva a intentarlo más tarde."
+      },
       "pdfError": "No se puede mostrar el documento.",
       "autoFilled": "Se rellena automáticamente",
       "draw": "Dibujar",

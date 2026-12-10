@@ -1137,6 +1137,7 @@
       "RECIPIENT_DECLINED": "O destinatário recusou",
       "RECIPIENT_REMINDED": "Lembrete enviado",
       "RECIPIENT_LINK_RESENT": "Ligação de assinatura reenviada",
+      "RECIPIENT_LINK_RENEWED": "Nova ligação pedida pelo signatário",
       "ENVELOPE_COMPLETED": "Envelope concluído",
       "ENVELOPE_CANCELLED": "Envelope cancelado",
       "ENVELOPE_EXPIRED": "Envelope expirado"
@@ -1276,6 +1277,17 @@
       "thanksPending": "Obrigado por assinar! Receberá o documento assinado por e-mail assim que todos tiverem assinado.",
       "completedAll": "Todas as partes assinaram. O documento assinado foi-lhe enviado por e-mail.",
       "wasDeclined": "Recusou assinar este documento.",
+      "replaced": {
+        "title": "Esta ligação foi substituída",
+        "sent": "Esta ligação foi substituída por uma mais recente, enviada em {{date}} para {{email}}.",
+        "copied": "Esta ligação foi substituída em {{date}}.",
+        "renewBtn": "Enviar-me uma nova ligação",
+        "renewed": "Acabou de ser enviada uma nova ligação para {{email}}.",
+        "cooldown": "Acabou de ser enviada uma ligação. Tente novamente dentro de {{minutes}} min.",
+        "askSender": "Peça uma nova ligação ao remetente ({{email}}).",
+        "renewOff": "Não é possível pedir uma nova ligação aqui. Peça-a ao remetente.",
+        "renewError": "Não foi possível enviar a nova ligação. Tente novamente mais tarde."
+      },
       "pdfError": "Não é possível mostrar o documento.",
       "autoFilled": "Preenchido automaticamente",
       "draw": "Desenhar",

@@ -220,7 +220,7 @@ button.tint-red { --tint: #ef4444; }
 [dir='rtl'] .ev-dot { left: auto; right: -7px; }
 .ev-RECIPIENT_SIGNED .ev-dot, .ev-ENVELOPE_COMPLETED .ev-dot { background: #10b981; }
 .ev-RECIPIENT_DECLINED .ev-dot, .ev-ENVELOPE_CANCELLED .ev-dot, .ev-ENVELOPE_EXPIRED .ev-dot { background: #ef4444; }
-.ev-RECIPIENT_REMINDED .ev-dot, .ev-RECIPIENT_LINK_RESENT .ev-dot { background: #f59e0b; }
+.ev-RECIPIENT_REMINDED .ev-dot, .ev-RECIPIENT_LINK_RESENT .ev-dot, .ev-RECIPIENT_LINK_RENEWED .ev-dot { background: #f59e0b; }
 .ev-title { font-size: 13px; font-weight: 600; }
 
 @media (max-width: 1100px) {

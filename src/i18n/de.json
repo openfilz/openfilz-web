@@ -1137,6 +1137,7 @@
       "RECIPIENT_DECLINED": "Empfänger hat abgelehnt",
       "RECIPIENT_REMINDED": "Erinnerung gesendet",
       "RECIPIENT_LINK_RESENT": "Signaturlink erneut gesendet",
+      "RECIPIENT_LINK_RENEWED": "Neuer Link vom Unterzeichner angefordert",
       "ENVELOPE_COMPLETED": "Umschlag abgeschlossen",
       "ENVELOPE_CANCELLED": "Umschlag abgebrochen",
       "ENVELOPE_EXPIRED": "Umschlag abgelaufen"
@@ -1276,6 +1277,17 @@
       "thanksPending": "Vielen Dank für Ihre Signatur! Sie erhalten das signierte Dokument per E-Mail, sobald alle signiert haben.",
       "completedAll": "Alle Parteien haben signiert. Das signierte Dokument wurde Ihnen per E-Mail zugesendet.",
       "wasDeclined": "Sie haben die Signatur dieses Dokuments abgelehnt.",
+      "replaced": {
+        "title": "Dieser Link wurde ersetzt",
+        "sent": "Dieser Link wurde durch einen neueren ersetzt, der am {{date}} an {{email}} gesendet wurde.",
+        "copied": "Dieser Link wurde am {{date}} ersetzt.",
+        "renewBtn": "Neuen Link senden",
+        "renewed": "Ein neuer Link wurde soeben an {{email}} gesendet.",
+        "cooldown": "Ein Link wurde gerade gesendet. Versuchen Sie es in {{minutes}} Min. erneut.",
+        "askSender": "Bitten Sie den Absender um einen neuen Link ({{email}}).",
+        "renewOff": "Ein neuer Link kann hier nicht angefordert werden. Bitten Sie den Absender darum.",
+        "renewError": "Der neue Link konnte nicht gesendet werden. Bitte versuchen Sie es später erneut."
+      },
       "pdfError": "Das Dokument kann nicht angezeigt werden.",
       "autoFilled": "Wird automatisch ausgefüllt",
       "draw": "Zeichnen",
