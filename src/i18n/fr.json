@@ -1137,6 +1137,7 @@
       "RECIPIENT_DECLINED": "Le destinataire a refusé",
       "RECIPIENT_REMINDED": "Rappel envoyé",
       "RECIPIENT_LINK_RESENT": "Lien de signature renvoyé",
+      "RECIPIENT_LINK_RENEWED": "Nouveau lien demandé par le signataire",
       "ENVELOPE_COMPLETED": "Enveloppe terminée",
       "ENVELOPE_CANCELLED": "Enveloppe annulée",
       "ENVELOPE_EXPIRED": "Enveloppe expirée"
@@ -1276,6 +1277,17 @@
       "thanksPending": "Merci d’avoir signé ! Vous recevrez le document signé par e-mail une fois que tout le monde aura signé.",
       "completedAll": "Toutes les parties ont signé. Le document signé vous a été envoyé par e-mail.",
       "wasDeclined": "Vous avez refusé de signer ce document.",
+      "replaced": {
+        "title": "Ce lien a été remplacé",
+        "sent": "Ce lien a été remplacé par un lien plus récent, envoyé le {{date}} à {{email}}.",
+        "copied": "Ce lien a été remplacé le {{date}}.",
+        "renewBtn": "M'envoyer un nouveau lien",
+        "renewed": "Un nouveau lien vient d'être envoyé à {{email}}.",
+        "cooldown": "Un lien vient d'être envoyé. Réessayez dans {{minutes}} min.",
+        "askSender": "Demandez un nouveau lien à l'expéditeur ({{email}}).",
+        "renewOff": "Un nouveau lien ne peut pas être demandé ici. Demandez-le à l'expéditeur.",
+        "renewError": "Le nouveau lien n'a pas pu être envoyé. Réessayez plus tard."
+      },
       "pdfError": "Impossible d’afficher le document.",
       "autoFilled": "Rempli automatiquement",
       "draw": "Dessiner",

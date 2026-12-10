@@ -27,7 +27,11 @@ export type SignatureFieldType =
 export type SignatureEventType =
   | 'ENVELOPE_CREATED' | 'ENVELOPE_SENT' | 'RECIPIENT_VIEWED' | 'RECIPIENT_OTP_VERIFIED'
   | 'RECIPIENT_SIGNED' | 'RECIPIENT_DECLINED' | 'RECIPIENT_REMINDED' | 'RECIPIENT_LINK_RESENT'
+  | 'RECIPIENT_LINK_RENEWED'
   | 'ENVELOPE_COMPLETED' | 'ENVELOPE_CANCELLED' | 'ENVELOPE_EXPIRED';
+
+/** Why a recipient's signing link was (re-)issued. */
+export type SignatureLinkReason = 'INVITATION' | 'REMINDER' | 'RESEND' | 'COPY' | 'RENEWAL';
 
 export const SIGNATURE_FIELD_TYPES: SignatureFieldType[] = [
   'SIGNATURE', 'INITIALS', 'DATE_SIGNED', 'TEXT', 'NUMBER', 'EMAIL', 'PHONE',
@@ -158,6 +162,10 @@ export interface SignatureRecipientDTO {
   declineReason?: string;
   reminderCount: number;
   fields: SignatureFieldDTO[];
+  /** When the current link was issued (absent on recipients older than the field). */
+  linkIssuedAt?: string;
+  /** Why the current link was issued. */
+  linkIssuedBy?: SignatureLinkReason;
 }
 
 export interface SignatureEnvelopeDTO {
@@ -295,6 +303,31 @@ export interface PublicSignatureView {
   fieldH?: number;
   signatureImage?: string;
   signatureTyped?: string;
+}
+
+/**
+ * Body of the `410` a replaced link gets (`LINK_REPLACED`, or `ENVELOPE_CLOSED` once the envelope
+ * is closed or the recipient is done), and of the `429` of a refused renewal (`RENEW_COOLDOWN`,
+ * `RENEW_EXHAUSTED`). Only the fields of its reason are present.
+ */
+export interface SigningLinkStatus {
+  reason: 'LINK_REPLACED' | 'ENVELOPE_CLOSED' | 'RENEW_COOLDOWN' | 'RENEW_EXHAUSTED';
+  envelopeStatus?: SignatureEnvelopeStatus;
+  recipientStatus?: SignatureRecipientStatus;
+  /** When the newer link was issued. */
+  replacedAt?: string;
+  replacedBy?: SignatureLinkReason;
+  /** The recipient's address, masked (`s•••@example.com`). */
+  maskedEmail?: string;
+  renewable?: boolean;
+  retryAfterSeconds?: number;
+  /** Set whenever the page has no renewal button. */
+  senderEmail?: string;
+}
+
+/** Answer to an accepted renewal: where the new link went, masked. */
+export interface SigningLinkRenewal {
+  maskedEmail: string;
 }
 
 export interface SignatureFieldValue {

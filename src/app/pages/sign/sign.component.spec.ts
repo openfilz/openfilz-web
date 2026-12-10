@@ -8,7 +8,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
 
 import { SignComponent } from './sign.component';
-import { PublicSignatureView, SignatureFieldDTO } from '../../models/signature.models';
+import { PublicSignatureView, SignatureFieldDTO, SigningLinkStatus } from '../../models/signature.models';
 import { environment } from '../../../environments/environment';
 
 const PUBLIC = `${environment.apiURL}/public/signatures`;
@@ -61,16 +61,25 @@ describe('SignComponent', () => {
     fixture.detectChanges(); // ngOnInit → POST /viewed
   }
 
+  /**
+   * Re-render after an HTTP answer. TestBed runs zoneless here: an answer handled outside a
+   * marked view would trip NG0100 in the check pass, so mark the component first.
+   */
+  function render(): void {
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+  }
+
   /** Answer the initial /viewed call. */
   function flushViewed(v: PublicSignatureView): void {
     http.expectOne(r => r.url === `${PUBLIC}/viewed` && r.params.get('token') === TOKEN).flush(v);
-    fixture.detectChanges();
+    render();
   }
 
   /** Answer the document download with a failure so pdf.js is never exercised in unit tests. */
   function failDocument(): void {
     http.expectOne(r => r.url === `${PUBLIC}/document`).error(new ProgressEvent('error'), { status: 500, statusText: 'err' });
-    fixture.detectChanges();
+    render();
   }
 
   afterEach(() => {
@@ -118,7 +127,7 @@ describe('SignComponent', () => {
       const verify = http.expectOne(r => r.url === `${PUBLIC}/otp/verify`);
       expect(verify.request.body).toEqual({ code: '123456' });
       verify.flush(view({ authMethod: 'EMAIL_OTP', otpRequired: true, otpVerified: true }));
-      fixture.detectChanges();
+      render();
 
       expect(component.phase).toBe('signing');
       failDocument();
@@ -266,6 +275,86 @@ describe('SignComponent', () => {
       dialog.nextResult = undefined;
       component.decline();
       http.expectNone(r => r.url === `${PUBLIC}/decline`);
+    });
+  });
+
+  describe('replaced links', () => {
+    const replaced: SigningLinkStatus = {
+      reason: 'LINK_REPLACED', replacedAt: '2026-12-10T08:00:00Z', replacedBy: 'REMINDER',
+      maskedEmail: 's•••@hyperchange.fr', renewable: true, retryAfterSeconds: 0
+    };
+
+    it('shows the replaced state when /viewed answers 410 LINK_REPLACED', () => {
+      setup();
+      http.expectOne(r => r.url === `${PUBLIC}/viewed`).flush(replaced, { status: 410, statusText: 'Gone' });
+      render();
+      expect(component.phase).toBe('link');
+      expect(component.linkStatus).toEqual(replaced);
+      expect(component.error).toBe('');
+      // No title bar: the page knows nothing of the envelope.
+      expect(fixture.nativeElement.querySelector('.top-meta')).toBeNull();
+      expect(fixture.nativeElement.querySelector('app-sign-link-status')).not.toBeNull();
+      http.expectNone(r => r.url === `${PUBLIC}/document`);
+    });
+
+    it('shows the closed state, without title bar, for ENVELOPE_CLOSED', () => {
+      setup();
+      http.expectOne(r => r.url === `${PUBLIC}/viewed`).flush(
+        { reason: 'ENVELOPE_CLOSED', envelopeStatus: 'CANCELLED', recipientStatus: 'PENDING' },
+        { status: 410, statusText: 'Gone' });
+      render();
+      expect(component.phase).toBe('link');
+      expect(component.linkStatus?.reason).toBe('ENVELOPE_CLOSED');
+      expect(fixture.nativeElement.querySelector('.top-meta')).toBeNull();
+    });
+
+    it('keeps the expired message for a 410 without reason, and the invalid one for a 404', () => {
+      setup();
+      http.expectOne(r => r.url === `${PUBLIC}/viewed`).flush({ status: 410, message: 'gone' }, { status: 410, statusText: 'Gone' });
+      expect(component.phase).toBe('error');
+      expect(component.error).toBe('signature.sign.linkExpired');
+      expect(component.linkStatus).toBeUndefined();
+    });
+
+    it('re-opens the link when an action answers 404 and switches to the replaced state', () => {
+      const sig = field({ id: 'sig', type: 'SIGNATURE' });
+      setup();
+      flushViewed(view({ fields: [sig] }));
+      failDocument();
+      component.entry(sig).valueImage = 'data:image/png;base64,SIG';
+      component.sign();
+      http.expectOne(r => r.url === `${PUBLIC}/sign`).flush('', { status: 404, statusText: 'Not found' });
+      http.expectOne(r => r.url === `${PUBLIC}/viewed`).flush(
+        { ...replaced, replacedBy: 'RESEND' }, { status: 410, statusText: 'Gone' });
+      render();
+      expect(component.phase).toBe('link');
+      expect(component.view).toBeUndefined();
+      expect(component.submitting).toBe(false);
+    });
+
+    it('keeps the generic error when the re-opened link still works', () => {
+      const sig = field({ id: 'sig', type: 'SIGNATURE' });
+      setup();
+      flushViewed(view({ fields: [sig] }));
+      failDocument();
+      component.entry(sig).valueImage = 'data:image/png;base64,SIG';
+      component.sign();
+      http.expectOne(r => r.url === `${PUBLIC}/sign`).flush('', { status: 404, statusText: 'Not found' });
+      http.expectOne(r => r.url === `${PUBLIC}/viewed`).flush(view({ fields: [sig] }));
+      expect(component.phase).toBe('signing');
+      expect(component.linkStatus).toBeUndefined();
+    });
+
+    it('does not re-open the link for other action errors', () => {
+      const sig = field({ id: 'sig', type: 'SIGNATURE' });
+      setup();
+      flushViewed(view({ fields: [sig] }));
+      failDocument();
+      component.entry(sig).valueImage = 'data:image/png;base64,SIG';
+      component.sign();
+      http.expectOne(r => r.url === `${PUBLIC}/sign`).flush('', { status: 422, statusText: 'Unprocessable' });
+      http.expectNone(r => r.url === `${PUBLIC}/viewed`);
+      expect(component.phase).toBe('signing');
     });
   });
 });
