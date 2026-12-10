@@ -1137,6 +1137,7 @@
       "RECIPIENT_DECLINED": "Ontvanger heeft geweigerd",
       "RECIPIENT_REMINDED": "Herinnering verzonden",
       "RECIPIENT_LINK_RESENT": "Ondertekenlink opnieuw verzonden",
+      "RECIPIENT_LINK_RENEWED": "Nieuwe link aangevraagd door de ondertekenaar",
       "ENVELOPE_COMPLETED": "Envelop voltooid",
       "ENVELOPE_CANCELLED": "Envelop geannuleerd",
       "ENVELOPE_EXPIRED": "Envelop verlopen"
@@ -1276,6 +1277,17 @@
       "thanksPending": "Bedankt voor het ondertekenen! U ontvangt het ondertekende document per e-mail zodra iedereen heeft ondertekend.",
       "completedAll": "Alle partijen hebben ondertekend. Het ondertekende document is naar u gemaild.",
       "wasDeclined": "U hebt geweigerd dit document te ondertekenen.",
+      "replaced": {
+        "title": "Deze link is vervangen",
+        "sent": "Deze link is vervangen door een nieuwere, verzonden op {{date}} naar {{email}}.",
+        "copied": "Deze link is vervangen op {{date}}.",
+        "renewBtn": "Stuur mij een nieuwe link",
+        "renewed": "Er is zojuist een nieuwe link verzonden naar {{email}}.",
+        "cooldown": "Er is zojuist een link verzonden. Probeer het over {{minutes}} min. opnieuw.",
+        "askSender": "Vraag de afzender om een nieuwe link ({{email}}).",
+        "renewOff": "Hier kan geen nieuwe link worden aangevraagd. Vraag de afzender erom.",
+        "renewError": "De nieuwe link kon niet worden verzonden. Probeer het later opnieuw."
+      },
       "pdfError": "Kan het document niet weergeven.",
       "autoFilled": "Wordt automatisch ingevuld",
       "draw": "Tekenen",

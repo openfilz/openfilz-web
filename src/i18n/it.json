@@ -1137,6 +1137,7 @@
       "RECIPIENT_DECLINED": "Il destinatario ha rifiutato",
       "RECIPIENT_REMINDED": "Promemoria inviato",
       "RECIPIENT_LINK_RESENT": "Link di firma reinviato",
+      "RECIPIENT_LINK_RENEWED": "Nuovo link richiesto dal firmatario",
       "ENVELOPE_COMPLETED": "Busta completata",
       "ENVELOPE_CANCELLED": "Busta annullata",
       "ENVELOPE_EXPIRED": "Busta scaduta"
@@ -1276,6 +1277,17 @@
       "thanksPending": "Grazie per aver firmato! Riceverai il documento firmato via e-mail quando tutti avranno firmato.",
       "completedAll": "Tutte le parti hanno firmato. Il documento firmato ti è stato inviato via e-mail.",
       "wasDeclined": "Hai rifiutato di firmare questo documento.",
+      "replaced": {
+        "title": "Questo link è stato sostituito",
+        "sent": "Questo link è stato sostituito da uno più recente, inviato il {{date}} a {{email}}.",
+        "copied": "Questo link è stato sostituito il {{date}}.",
+        "renewBtn": "Inviami un nuovo link",
+        "renewed": "Un nuovo link è appena stato inviato a {{email}}.",
+        "cooldown": "Un link è appena stato inviato. Riprova tra {{minutes}} min.",
+        "askSender": "Chiedi un nuovo link al mittente ({{email}}).",
+        "renewOff": "Qui non è possibile richiedere un nuovo link. Chiedilo al mittente.",
+        "renewError": "Impossibile inviare il nuovo link. Riprova più tardi."
+      },
       "pdfError": "Impossibile visualizzare il documento.",
       "autoFilled": "Compilato automaticamente",
       "draw": "Disegna",

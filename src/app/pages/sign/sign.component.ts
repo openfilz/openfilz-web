@@ -21,7 +21,7 @@ import * as pdfjsLib from 'pdfjs-dist';
 import { SignatureService } from '../../services/signature.service';
 import {
   ApplySignatureRequest, FIELD_TYPE_ICONS, isAutoFieldType, isImageFieldType, PublicSignatureView,
-  SignatureFieldDTO, SignatureFieldValue
+  SignatureFieldDTO, SignatureFieldValue, SigningLinkStatus
 } from '../../models/signature.models';
 import { pdfToPercentStyle } from '../../utils/signature-geometry';
 import { PDFJS_WORKER_SRC } from '../../utils/pdfjs-worker';
@@ -31,6 +31,7 @@ import {
   SignaturePadDialogComponent, SignaturePadDialogData, SignaturePadResult
 } from '../../dialogs/signature-pad-dialog/signature-pad-dialog.component';
 import { DeclineDialogComponent } from './decline-dialog.component';
+import { SignLinkStatusComponent } from './sign-link-status.component';
 
 /** Local value of a field while the signer fills the document. */
 export interface FieldEntry {
@@ -40,7 +41,9 @@ export interface FieldEntry {
 
 /** High-level page state derived from the view (drives which panel is shown). */
 export type SignPhase =
-  | 'loading' | 'error' | 'otp' | 'waiting' | 'signing' | 'signed' | 'declined' | 'closed';
+  | 'loading' | 'error' | 'otp' | 'waiting' | 'signing' | 'signed' | 'declined' | 'closed'
+  /** Replaced link (`LINK_REPLACED`) or replaced link of a closed envelope (`ENVELOPE_CLOSED`). */
+  | 'link';
 
 /** Scale used when rasterising pages; overlays are positioned in percent so it only affects sharpness. */
 const RENDER_SCALE = 1.4;
@@ -61,7 +64,8 @@ const RENDER_SCALE = 1.4;
   imports: [
     CommonModule, FormsModule, MatButtonModule, MatCheckboxModule, MatDialogModule, MatFormFieldModule,
     MatIconModule, MatInputModule, MatProgressSpinnerModule, MatRadioModule, MatSelectModule,
-    MatMenuModule, MatSnackBarModule, MatTooltipModule, TranslatePipe, LanguageFlagComponent
+    MatMenuModule, MatSnackBarModule, MatTooltipModule, TranslatePipe, LanguageFlagComponent,
+    SignLinkStatusComponent
   ]
 })
 export class SignComponent implements OnInit, OnDestroy {
@@ -78,6 +82,8 @@ export class SignComponent implements OnInit, OnDestroy {
   /** i18n key of a fatal error (invalid / expired link). */
   error = '';
   view?: PublicSignatureView;
+  /** Why this link cannot act although the server knows it (replaced, or closed): set instead of `view`. */
+  linkStatus?: SigningLinkStatus;
 
   // ── OTP step ────────────────────────────────────────────────────────────
   otpCode = '';
@@ -145,9 +151,42 @@ export class SignComponent implements OnInit, OnDestroy {
     this.api.markViewed(this.token).subscribe({
       next: (v) => { this.loading = false; this.applyView(v); },
       error: (err) => {
+        this.loading = false;
+        // A replaced link (or a replaced link of a closed envelope) comes first; the other 410s
+        // and the 404 keep their messages, also in front of an API that predates the reasons.
+        if (this.showLinkStatus(err)) return;
         this.error = (err as HttpErrorResponse)?.status === 410
           ? 'signature.sign.linkExpired' : 'signature.sign.invalidLink';
-        this.loading = false;
+      }
+    });
+  }
+
+  /** Switches the page to the replaced / closed-link state when the error carries that reason. */
+  private showLinkStatus(err: unknown): boolean {
+    const s = SignatureService.linkStatus(err);
+    if (s?.reason !== 'LINK_REPLACED' && s?.reason !== 'ENVELOPE_CLOSED') return false;
+    this.linkStatus = s;
+    // The replaced link sees nothing of the envelope any more, even if the page had it open.
+    this.view = undefined;
+    this.activeFieldId = null;
+    this.pages = [];
+    return true;
+  }
+
+  /**
+   * An action answered 404: the link was most likely replaced while the page was open (a
+   * reminder, a resend, a renewal asked from an older link). Re-open it to find out, and show
+   * the replaced screen instead of a generic error; anything else falls back to `otherwise`.
+   */
+  private recheckLink(err: unknown, otherwise: () => void): void {
+    if ((err as HttpErrorResponse)?.status !== 404) {
+      otherwise();
+      return;
+    }
+    this.api.markViewed(this.token).subscribe({
+      next: () => otherwise(),
+      error: (again) => {
+        if (!this.showLinkStatus(again)) otherwise();
       }
     });
   }
@@ -161,6 +200,7 @@ export class SignComponent implements OnInit, OnDestroy {
 
   get phase(): SignPhase {
     if (this.loading) return 'loading';
+    if (this.linkStatus) return 'link';
     if (this.error || !this.view) return 'error';
     const v = this.view;
     if (v.recipientStatus === 'SIGNED') return 'signed';
@@ -324,7 +364,10 @@ export class SignComponent implements OnInit, OnDestroy {
     this.otpError = '';
     this.api.requestOtp(this.token).subscribe({
       next: () => { this.otpBusy = false; this.otpSent = true; this.toast('signature.sign.otpSent'); },
-      error: (err) => { this.otpBusy = false; this.otpError = this.otpErrorKey(err); }
+      error: (err) => {
+        this.otpBusy = false;
+        this.recheckLink(err, () => this.otpError = this.otpErrorKey(err));
+      }
     });
   }
 
@@ -335,7 +378,10 @@ export class SignComponent implements OnInit, OnDestroy {
     this.otpError = '';
     this.api.verifyOtp(this.token, code).subscribe({
       next: (v) => { this.otpBusy = false; this.otpCode = ''; this.applyView(v); },
-      error: (err) => { this.otpBusy = false; this.otpError = this.otpErrorKey(err); }
+      error: (err) => {
+        this.otpBusy = false;
+        this.recheckLink(err, () => this.otpError = this.otpErrorKey(err));
+      }
     });
   }
 
@@ -380,7 +426,7 @@ export class SignComponent implements OnInit, OnDestroy {
       error: (err) => {
         this.submitting = false;
         this.signing = false;
-        this.toastError(err, 'signature.sign.signError');
+        this.recheckLink(err, () => this.toastError(err, 'signature.sign.signError'));
       }
     });
   }
@@ -400,7 +446,7 @@ export class SignComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.submitting = false;
-          this.toastError(err, 'signature.sign.signError');
+          this.recheckLink(err, () => this.toastError(err, 'signature.sign.signError'));
         }
       });
     });
@@ -435,7 +481,10 @@ export class SignComponent implements OnInit, OnDestroy {
           this.pdfLoading = false;
         }
       },
-      error: () => { this.pdfError = true; this.pdfLoading = false; }
+      error: (err) => {
+        this.pdfLoading = false;
+        this.recheckLink(err, () => this.pdfError = true);
+      }
     });
   }
 

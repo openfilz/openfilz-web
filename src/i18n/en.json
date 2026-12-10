@@ -1137,6 +1137,7 @@
       "RECIPIENT_DECLINED": "Recipient declined",
       "RECIPIENT_REMINDED": "Reminder sent",
       "RECIPIENT_LINK_RESENT": "Signing link resent",
+      "RECIPIENT_LINK_RENEWED": "New link requested by the signer",
       "ENVELOPE_COMPLETED": "Envelope completed",
       "ENVELOPE_CANCELLED": "Envelope cancelled",
       "ENVELOPE_EXPIRED": "Envelope expired"
@@ -1276,6 +1277,17 @@
       "thanksPending": "Thank you for signing! You'll receive the signed document by email once everyone has signed.",
       "completedAll": "All parties have signed. The signed document has been emailed to you.",
       "wasDeclined": "You have declined to sign this document.",
+      "replaced": {
+        "title": "This link was replaced",
+        "sent": "This link was replaced by a newer one, sent on {{date}} to {{email}}.",
+        "copied": "This link was replaced on {{date}}.",
+        "renewBtn": "Send me a new link",
+        "renewed": "A new link has just been sent to {{email}}.",
+        "cooldown": "A link was just sent. Try again in {{minutes}} min.",
+        "askSender": "Ask the sender for a new link ({{email}}).",
+        "renewOff": "A new link cannot be requested here. Ask the sender for one.",
+        "renewError": "The new link could not be sent. Please try again later."
+      },
       "pdfError": "Unable to display the document.",
       "autoFilled": "Filled automatically",
       "draw": "Draw",

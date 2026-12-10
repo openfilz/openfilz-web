@@ -35,6 +35,9 @@
     @case ('loading') {
       <div class="state"><mat-spinner diameter="40"></mat-spinner></div>
     }
+    @case ('link') {
+      <app-sign-link-status [status]="linkStatus!" [token]="token" [lang]="currentLanguage.code"></app-sign-link-status>
+    }
     @case ('error') {
       <div class="state error">
         <mat-icon aria-hidden="true">link_off</mat-icon>
