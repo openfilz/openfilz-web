@@ -50,7 +50,7 @@ jobs:
       - uses: actions/setup-node@v6
         if: steps.need.outputs.run != 'false'
         with:
-          node-version: 22
+          node-version: 24
 
       # No package-lock.json is committed, so cache the npm download cache
       # (setup-node's own cache needs a lock file)
