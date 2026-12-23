@@ -705,10 +705,16 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
           // Select the file
           this.items[targetIndex].selected = true;
 
+          // Same as a click on the file: its details open beside the listing (not on phones). Before the
+          // focus, which centers the file in the listing as it is laid out next to the panel.
+          if (!openViewer) {
+            this.syncMetadataPanelToClick(this.items[targetIndex], true);
+          }
+
           // Focus the file item (scroll into view)
           this.focusFileItem(targetFileId);
 
-          // Open file viewer or metadata panel after a short delay
+          // Open file viewer after a short delay
           setTimeout(() => {
             if (openViewer) {
               // Open file viewer dialog

@@ -4,11 +4,11 @@ import { Component, ElementRef, HostListener, Input, OnDestroy, OnInit, Output, 
 import { APP_LANGUAGES, AppLanguage, applyDocumentLanguage, DEFAULT_LANGUAGE, findLanguage } from '../../i18n/languages';
 import { LanguageFlagComponent } from '../../i18n/language-flag.component';
 import { NavigationEnd, Router } from "@angular/router";
-import { Subject, Subscription } from "rxjs";
+import { of, Subject, Subscription } from "rxjs";
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { SearchService } from "../../services/search.service";
-import { debounceTime, distinctUntilChanged, filter as rxFilter, switchMap, tap } from "rxjs/operators";
+import { catchError, debounceTime, filter as rxFilter, map, switchMap, tap } from "rxjs/operators";
 import { Suggestion, SearchFilters } from "../../models/document.models";
 import { DocumentApiService } from "../../services/document-api.service";
 import { SearchFiltersComponent } from "../search-filters/search-filters.component";
@@ -81,10 +81,18 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
     this.searchSubscription = this.searchSubject.pipe(
       debounceTime(300),
-      distinctUntilChanged(),
+      // No distinctUntilChanged: choosing a result empties the box without going through this subject,
+      // so typing the same query again would be "unchanged" and its quick matches never asked for.
       tap(() => this.suggestionStartTime = performance.now()),
-      switchMap(query => this.searchService.getSuggestions(query))
-    ).subscribe(suggestions => {
+      switchMap(query => this.searchService.getSuggestions(query).pipe(
+        // Caught per request: an error reaching the outer stream would end it, and every later search with it
+        catchError(() => of<Suggestion[]>([])),
+        map(suggestions => ({ query, suggestions }))
+      ))
+    ).subscribe(({ query, suggestions }) => {
+      if (query !== this.searchQuery) {
+        return; // the box was emptied or changed meanwhile
+      }
       this.suggestionTimeMs = Math.round(performance.now() - this.suggestionStartTime);
       this.suggestions = suggestions;
     });

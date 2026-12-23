@@ -1168,3 +1168,32 @@ html:not([dir="rtl"]) body:has(.metadata-panel) app-ai-chat-fab:has(.panel-conta
     display: none;
   }
 }
+
+/* =========================================================================
+   Listings vs. the details panel. The panel is pinned over the right of the
+   window (420px = .metadata-panel width) and non-modal: the page makes room
+   for it, so the selected item is never under it. Only panels hosted by a page
+   (the viewer dialog's lives in the overlay container). The panel is on the
+   right in RTL too, over the sidebar: same margin, which replaces the
+   sidebar's (hence !important). Under 1024px there is no room for sidebar +
+   listing + panel: the panel stays over the page.
+   ========================================================================= */
+@media (min-width: 1024px) {
+  .main-content:has(.metadata-panel) {
+    margin-right: 420px !important;
+    transition: none;
+  }
+}
+
+/* List view beside the panel: the file name keeps the room, the panel shows the rest */
+@media (min-width: 1024px) and (max-width: 1599px) {
+  .main-content:has(.metadata-panel) .file-list-table :is(.mat-column-size, .mat-column-type) {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .main-content:has(.metadata-panel) .file-list-table :is(.mat-column-drag, .modified-column) {
+    display: none;
+  }
+}

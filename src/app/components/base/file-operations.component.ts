@@ -303,7 +303,7 @@ export abstract class FileOperationsComponent implements OnInit {
    * deliberately — from the selection sheet's Details action, or an item's own
    * Details menu entry — never as a side effect of picking an item.
    */
-  private syncMetadataPanelToClick(clickedItem: FileItem, isPlainClick: boolean): void {
+  protected syncMetadataPanelToClick(clickedItem: FileItem, isPlainClick: boolean): void {
     if (isCompactViewport()) {
       return;
     }
@@ -318,6 +318,9 @@ export abstract class FileOperationsComponent implements OnInit {
   openMetadataPanel(documentId: string): void {
     this.selectedDocumentForMetadata = documentId;
     this.metadataPanelOpen = true;
+    // The listing gets narrower beside the panel (global_styles.css): once laid out again, the item may
+    // have moved to a lower row.
+    setTimeout(() => document.querySelector(`[data-file-id="${CSS.escape(documentId)}"]`)?.scrollIntoView({ block: 'nearest' }));
   }
 
   closeMetadataPanel(): void {
