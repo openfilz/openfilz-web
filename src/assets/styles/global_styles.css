@@ -1193,7 +1193,7 @@ html:not([dir="rtl"]) body:has(.metadata-panel) app-ai-chat-fab:has(.panel-conta
 }
 
 @media (min-width: 1024px) and (max-width: 1279px) {
-  .main-content:has(.metadata-panel) .file-list-table :is(.mat-column-drag, .modified-column) {
+  .main-content:has(.metadata-panel) .file-list-table .mat-column-drag {
     display: none;
   }
 }
