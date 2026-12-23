@@ -109,14 +109,14 @@
                                     @if (suggestion.contentSnippet) {
                                     <span class="suggestion-snippet" [innerHTML]="sanitizeSnippet(suggestion.contentSnippet)"></span>
                                     } @else {
-                                    <span class="suggestion-type">{{ getFileTypeLabel(suggestion.ext) }}</span>
+                                    <span class="suggestion-type">{{ suggestion.ext == null ? ('common.folder' | translate) : getFileTypeLabel(suggestion.ext) }}</span>
                                     }
                                 </div>
                             </div>
                             <div class="suggestion-actions">
-                                <button type="button" class="suggestion-action-btn" [title]="'common.view' | translate"
-                                    [attr.aria-label]="'common.view' | translate" (click)="onOpen(suggestion, $event)">
-                                    <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                                <button type="button" class="suggestion-action-btn" [title]="(suggestion.ext == null ? 'common.open' : 'common.view') | translate"
+                                    [attr.aria-label]="(suggestion.ext == null ? 'common.open' : 'common.view') | translate" (click)="onOpen(suggestion, $event)">
+                                    <i class="fa-solid" [class.fa-folder-open]="suggestion.ext == null" [class.fa-eye]="suggestion.ext != null" aria-hidden="true"></i>
                                 </button>
                                 <button type="button" class="suggestion-action-btn" [title]="'common.download' | translate"
                                     [attr.aria-label]="'common.download' | translate" (click)="onDownload(suggestion, $event)">

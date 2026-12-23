@@ -46,7 +46,6 @@ export class SearchService {
   }
 
   getSuggestions(query: string): Observable<Suggestion[]> {
-    console.log('getSuggestions for query: ' + query);
     if (!query.trim()) {
       // If the query is empty, return an empty array immediately
       return new Observable(observer => observer.next([]));
