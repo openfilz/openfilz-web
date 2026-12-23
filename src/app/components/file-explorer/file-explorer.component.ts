@@ -265,8 +265,6 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
   currentFolder?: FileItem;
   currentFilters?: SearchFilters;
 
-  // Flag to track if navigation is triggered by URL change (browser back/forward)
-  private isNavigatingFromUrl = false;
   private queryParamsSubscription?: Subscription;
 
   @ViewChild('fileInput') fileInput!: ElementRef;
@@ -512,13 +510,10 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
         return;
       }
 
-      // Skip if this navigation was triggered by us updating the URL
-      if (this.isNavigatingFromUrl) {
-        this.isNavigatingFromUrl = false;
-        return;
-      }
-
-      // Check if folderId changed (browser back/forward)
+      // Load the folder of the URL unless it is already the current one (browser back/forward, a link,
+      // a search result). Our own URL updates come after currentFolder is set, so they stop here too. No
+      // "we did it" flag: an update to the same URL emits nothing, and the flag left behind made the
+      // next navigation a no-op.
       const currentFolderId = this.currentFolder?.id;
       if (folderId !== currentFolderId) {
         if (folderId) {
@@ -676,7 +671,6 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
 
         // Update URL to show the parent folder (clear targetFileId, keep folderId for back navigation)
         // Use replaceUrl to replace the targetFileId entry in history, so back button returns to origin
-        this.isNavigatingFromUrl = true;
         this.router.navigate([], {
           relativeTo: this.route,
           queryParams: { folderId: this.currentFolder?.id || null, targetFileId: null, openViewer: null },
@@ -711,10 +705,16 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
           // Select the file
           this.items[targetIndex].selected = true;
 
+          // Same as a click on the file: its details open beside the listing (not on phones). Before the
+          // focus, which centers the file in the listing as it is laid out next to the panel.
+          if (!openViewer) {
+            this.syncMetadataPanelToClick(this.items[targetIndex], true);
+          }
+
           // Focus the file item (scroll into view)
           this.focusFileItem(targetFileId);
 
-          // Open file viewer or metadata panel after a short delay
+          // Open file viewer after a short delay
           setTimeout(() => {
             if (openViewer) {
               // Open file viewer dialog
@@ -788,7 +788,6 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
 
     // Update URL for browser history (enables back/forward navigation)
     if (updateHistory) {
-      this.isNavigatingFromUrl = true;
       this.updateUrlWithFolder(folder?.id);
     }
 

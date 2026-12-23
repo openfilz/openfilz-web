@@ -238,6 +238,11 @@ openfilz-web-ee fork only mirrors four descriptor entries:
   `?q=` of `/search` and empties once the user leaves the results. Phones: focusing it turns the header into a
   full-screen search (back arrow, suggestions fill the screen). "All filters" on the results page opens the header's
   panel through `SearchService.requestAdvancedFilters()`.
+- **Quick matches**: bind their `[innerHTML]` to strings, never to a new `SafeHtml` per call (the row is redrawn under the
+  pointer and gets no click). A folder opens; a file opens its folder with the file selected and its details panel open
+  (`?targetFileId=`, same as a click on it; not on phones).
+- **Listing beside the details panel** (`global_styles.css`, from 1024px): the page leaves the panel's width free, the list
+  view drops its secondary columns, `openMetadataPanel()` scrolls the item back into view.
 - **Filter panel** (`components/search-filters/`): segmented scope / type, file-type chip grid, date chips, owner,
   kind / language facets, metadata rows. Desktop popover under the box; bottom sheet (own backdrop) on phones.
   Metadata rows: the key field is `components/metadata-key-input/` — suggestions from `GET /documents/metadata-keys`
